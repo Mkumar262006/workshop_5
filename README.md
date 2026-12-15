@@ -17,37 +17,127 @@ Import necessary libraries such as OpenCV and Matplotlib Read the input vehicle 
 
 # Program:
 ```
+# %% Import Libraries
 import cv2
+import numpy as np
 import matplotlib.pyplot as plt
 
+
+# %% Read the Image
+img = cv2.imread(r"C:\Users\acer\Downloads\WhatsApp Image 2026-12-04 at 16.21.58.jpeg")
+
+if img is None:
+    raise FileNotFoundError("Image not found. Check the image path.")
+
+
+# %% Display Function
 def display(img):
-    img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-    plt.figure(figsize=(10,6))
-    plt.imshow(img_rgb)
-    plt.axis('off')
+    plt.figure(figsize=(12, 8))
+    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    plt.title("Image")
+    plt.axis("off")
+    plt.show()
 
-img = cv2.imread("DATA/car_plate.jpg")
-plate_cascade = cv2.CascadeClassifier("DATA/haarcascades/haarcascade_russian_plate_number.xml")
 
+# %% Display Original Image
+display(img)
+
+
+# %% Load Haar Cascade Classifier
+plate_cascade = cv2.CascadeClassifier(
+    r"C:\Users\acer\Downloads\file.xml"
+)
+
+if plate_cascade.empty():
+    raise FileNotFoundError("Haar Cascade XML file not found.")
+
+
+# %% Detect License Plate
+def detect_plate(img):
+    img_copy = img.copy()
+
+    gray = cv2.cvtColor(img_copy, cv2.COLOR_BGR2GRAY)
+
+    plate_rects = plate_cascade.detectMultiScale(
+        gray,
+        scaleFactor=1.1,
+        minNeighbors=5,
+        minSize=(30, 30)
+    )
+
+    for (x, y, w, h) in plate_rects:
+        cv2.rectangle(
+            img_copy,
+            (x, y),
+            (x + w, y + h),
+            (0, 0, 255),
+            3
+        )
+
+    return img_copy
+
+
+# %% Display Detected License Plate
+detected = detect_plate(img)
+display(detected)
+
+
+# %% Detect and Blur License Plate
 def detect_and_blur_plate(img):
     img_copy = img.copy()
-    gray = cv2.cvtColor(img_copy, cv2.COLOR_BGR2GRAY)
-    plates = plate_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=4)
 
-    for (x, y, w, h) in plates:
+    gray = cv2.cvtColor(img_copy, cv2.COLOR_BGR2GRAY)
+
+    plate_rects = plate_cascade.detectMultiScale(
+        gray,
+        scaleFactor=1.1,
+        minNeighbors=5,
+        minSize=(30, 30)
+    )
+
+    for (x, y, w, h) in plate_rects:
+
+        # Extract License Plate Region
         roi = img_copy[y:y+h, x:x+w]
+
+        # Apply Median Blur
         blurred_roi = cv2.medianBlur(roi, 15)
+
+        # Replace Original Region with Blurred Region
         img_copy[y:y+h, x:x+w] = blurred_roi
 
     return img_copy
 
+
+# %% Display Final Blurred Image
 result = detect_and_blur_plate(img)
+
 display(result)
+
+
+# %% Compare Original and Blurred Images
+plt.figure(figsize=(14, 6))
+
+plt.subplot(1, 2, 1)
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.title("Original Image")
+plt.axis("off")
+
+plt.subplot(1, 2, 2)
+plt.imshow(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))
+plt.title("License Plate Blurred")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
 ```
 # Output:
-<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/6c0b206a-8c8f-4025-91b4-bb18ed305b87" />
-<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/cc73c488-603f-4898-8b09-d2cd9650506a" />
-<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/9f484ed8-8e91-4a38-9425-fe15514a45da" />
+<img width="617" height="369" alt="image" src="https://github.com/user-attachments/assets/bbe1e785-9bb6-4bd1-9d75-19a27820a394" />
+
+<img width="623" height="356" alt="image" src="https://github.com/user-attachments/assets/4fd89ffc-87c7-40f6-93f5-ab7e4da50bcb" />
+
+<img width="622" height="362" alt="image" src="https://github.com/user-attachments/assets/bcf48ea0-314b-40f6-905f-4f2924083be4" />
+
 
 
 # Modification Done:
